@@ -2,6 +2,13 @@
 
 All notable changes to MyGo Music are written down here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.1.36] - 2026-12-01
+
+### Fixed
+
+- The FFmpeg picked for formats the app can't open is checked for an AAC decoder: a dropped-in video-only build that still answers `-version` no longer shadows a real FFmpeg on the PATH, which left HE-AAC audiobooks unable to play.
+- Plugins are handed the app-verified FFmpeg as `host.ffmpegPath`; that binary is trusted to run even when its resolved absolute path isn't listed in the plugin's process permission.
+
 ## [0.1.35] - 2026-11-27
 
 ### Added

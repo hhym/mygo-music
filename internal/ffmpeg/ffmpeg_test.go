@@ -36,3 +36,23 @@ func TestParseDuration(t *testing.T) {
 		t.Error("read a length of N/A")
 	}
 }
+
+// A `-decoders` line names its codec in the second column, even for a
+// video-only build that lists no AAC decoder.
+func TestDecoderName(t *testing.T) {
+	for _, c := range []struct {
+		line string
+		want string
+	}{
+		{" AAC    aac            AAC (Advanced Audio Coding)", "aac"},
+		{" HEVC  hevc          H.265 / HEVC", "hevc"},
+		{"----", ""},
+	} {
+		if got := decoderName(c.line); got != c.want {
+			t.Errorf("%q: got %q want %q", c.line, got, c.want)
+		}
+	}
+	if decoderName(" AAC  aac  AAC (Advanced Audio Coding)") != "aac" {
+		t.Error("did not recognize the AAC decoder")
+	}
+}

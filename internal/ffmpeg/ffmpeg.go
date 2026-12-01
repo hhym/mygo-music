@@ -37,14 +37,13 @@ func Path() string {
 func Available() bool { return Path() != "" }
 
 func find() string {
-	if p := strings.TrimSpace(os.Getenv(Env)); p != "" {
-		if p = resolve(p); p != "" {
-			return p
-		}
-	}
 	name := "ffmpeg"
 	if runtime.GOOS == "windows" {
 		name += ".exe"
+	}
+	var candidates []string
+	if p := strings.TrimSpace(os.Getenv(Env)); p != "" {
+		candidates = append(candidates, p)
 	}
 	if exe, err := os.Executable(); err == nil {
 		dir := filepath.Dir(exe)
@@ -55,12 +54,16 @@ func find() string {
 			filepath.Join(dir, "..", "Resources"),
 			filepath.Join(dir, "..", "Frameworks"),
 		} {
-			if p := resolve(filepath.Join(d, name)); p != "" {
-				return p
-			}
+			candidates = append(candidates, filepath.Join(d, name))
 		}
 	}
-	return resolve(name)
+	candidates = append(candidates, name)
+	for _, c := range candidates {
+		if p := resolve(c); p != "" && capable(p) {
+			return p
+		}
+	}
+	return ""
 }
 
 // resolve returns where p is a binary runnable as it is, or "" if it isn't.
@@ -77,6 +80,34 @@ func resolve(p string) string {
 	}
 	if found, err := exec.LookPath(p); err == nil {
 		return found
+	}
+	return ""
+}
+
+// capable reports whether bin can decode audio. A dropped-in ffmpeg may be a
+// video-only build (HEVC only, no AAC decoder) that still runs and answers
+// -version; it must not be picked over a real one on the PATH.
+func capable(bin string) bool {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+	out, err := exec.CommandContext(ctx, bin, "-hide_banner", "-decoders").CombinedOutput()
+	if err != nil {
+		return false
+	}
+	for _, line := range strings.Split(string(out), "\n") {
+		if decoderName(line) == "aac" {
+			return true
+		}
+	}
+	return false
+}
+
+// decoderName reads the codec name column from an FFmpeg `-decoders` line,
+// which looks like " AAC  aac  AAC (Advanced Audio Coding)".
+func decoderName(line string) string {
+	f := strings.Fields(line)
+	if len(f) >= 2 {
+		return f[1]
 	}
 	return ""
 }

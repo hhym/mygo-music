@@ -25,6 +25,7 @@ import (
 	"github.com/MoeForge/moejs"
 	"github.com/MoeForge/moejs/webapi"
 
+	"mygo-music/internal/ffmpeg"
 	"mygo-music/internal/i18n"
 	"mygo-music/internal/music"
 )
@@ -90,6 +91,9 @@ func (p *Plugin) installHost(v *vm) error {
 		"arch":     runtime.GOARCH,
 		"dir":      p.dir,
 		"dataDir":  p.data,
+		// ffmpegPath is the FFmpeg the app itself verified can decode audio,
+		// for plugins that transcode HE-AAC themselves; "" when there is none.
+		"ffmpegPath": moejs.String(ffmpeg.Path()),
 		"storage": map[string]any{
 			"get":    moejs.NativeFunc(p.storageGet(v)),
 			"set":    moejs.NativeFunc(p.storageSet(v)),
@@ -310,6 +314,21 @@ func (p *Plugin) checkWebSignIn(o WebSignIn) error {
 	return nil
 }
 
+// trustedFFmpeg says command is the FFmpeg the app itself verified can decode
+// audio. The plugin gets it as host.ffmpegPath; its resolved absolute path may
+// not be enumerated in the manifest's process list, but the app vouches for it.
+func trustedFFmpeg(command string) bool {
+	bin := ffmpeg.Path()
+	if bin == "" {
+		return false
+	}
+	a, b := filepath.Clean(command), filepath.Clean(bin)
+	if runtime.GOOS == "windows" {
+		a, b = strings.ToLower(a), strings.ToLower(b)
+	}
+	return a == b
+}
+
 // program is what a plugin started.
 type program struct {
 	cmd   *exec.Cmd
@@ -352,7 +371,7 @@ func (p *Plugin) spawn(v *vm) native {
 		if !filepath.IsAbs(command) && strings.ContainsAny(command, `/\`) {
 			command = filepath.Join(p.dir, command)
 		}
-		if !programs.Allows(p.dir, command) {
+		if !programs.Allows(p.dir, command) && !trustedFFmpeg(command) {
 			return moejs.Undefined(), fmt.Errorf("%s isn't one of the programs in the plugin's process permission", moejs.Arg(args, 0).String())
 		}
 		cmd := exec.Command(command, cmdArgs...)
