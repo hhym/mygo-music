@@ -2,6 +2,12 @@
 
 All notable changes to MyGo Music are written down here. Versions follow [Semantic Versioning](https://semver.org).
 
+## [0.1.37] - 2026-12-02
+
+### Added
+
+- Albums, artists, playlists, shows and tracks without a cover now fall back to one of eleven bundled turntable pictures. The picture is chosen from the item's identity (id and name) so the same item keeps the same cover between refreshes instead of reshuffling.
+
 ## [0.1.36] - 2026-12-01
 
 ### Fixed

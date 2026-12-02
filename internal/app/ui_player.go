@@ -404,7 +404,7 @@ func (a *app) playerBar(c *ui.Context) {
 					mini.Opacity(0)
 				}
 				mini.Children(func() {
-					a.cover(c, tr.Album.ImageURL, 120, 48, npFromRadius).Shadow(0, 2, 8, 0, p.cardShade)
+					a.cover(c, tr.Album.ImageURL, 120, 48, npFromRadius, tr.Album.ID, tr.Album.Name).Shadow(0, 2, 8, 0, p.cardShade)
 					if hovered {
 						ui.Box(c).Absolute().Top(0).Left(0).Right(0).Bottom(0).Radius(8).Center().
 							Background(ui.RGBA(0, 0, 0, 0.35)).TextColor(ui.RGB(255, 255, 255)).Children(func() {

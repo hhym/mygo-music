@@ -138,7 +138,7 @@ func (a *app) showPage(c *ui.Context) {
 	a.scrollPage(c, func() {
 		ui.Row(c).Gap(28).AlignItems(ui.End).Padding(0, 0, 8, 0).Children(func() {
 			ui.Box(c).Size(212, 212).Radius(14).Shadow(0, 18, 40, -10, p.cardShade).Children(func() {
-				a.coverFill(c, show.ImageURL, 600, 14)
+				a.coverFill(c, show.ImageURL, 600, 14, show.ID, show.Name)
 			})
 			ui.Column(c).Grow(1).Shrink(1).MinWidth(0).Gap(8).Children(func() {
 				ui.Text(c, T("Podcast")).FontSize(12).FontWeight(600).TextColor(p.accent)
@@ -216,7 +216,7 @@ func (a *app) episodeRow(c *ui.Context, d *showData, i int, cur *music.Track) {
 		if cover == "" {
 			cover = d.show.ImageURL
 		}
-		a.cover(c, cover, 96, 40, 6)
+		a.cover(c, cover, 96, 40, 6, tr.ID, tr.Name, d.show.ID, d.show.Name)
 		ui.Column(c).Grow(1).Shrink(1).MinWidth(0).Gap(3).Children(func() {
 			title := ui.Text(c, tr.Name).FontSize(13.5).FontWeight(500).SingleLine()
 			if playing {
@@ -250,7 +250,7 @@ func (a *app) showRow(c *ui.Context, show *music.Show) {
 		row.Background(p.hover)
 	}
 	row.Children(func() {
-		a.cover(c, show.ImageURL, 160, 64, 8)
+		a.cover(c, show.ImageURL, 160, 64, 8, show.ID, show.Name)
 		ui.Column(c).Grow(1).Shrink(1).MinWidth(0).Gap(4).Children(func() {
 			ui.Text(c, show.Name).FontSize(14).FontWeight(600).SingleLine()
 			var meta []string

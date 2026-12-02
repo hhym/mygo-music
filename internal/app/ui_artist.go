@@ -204,7 +204,7 @@ func (a *app) artistHeader(c *ui.Context, d *artistData) {
 	lib := a.library
 	ui.Row(c).Gap(28).AlignItems(ui.End).Padding(0, 0, 8, 0).Children(func() {
 		ui.Box(c).Size(artistPhotoSize, artistPhotoSize).Radius(artistPhotoSize/2).Shadow(0, 18, 40, -10, p.cardShade).Children(func() {
-			a.coverFill(c, ar.ImageURL, 600, artistPhotoSize/2)
+			a.coverFill(c, ar.ImageURL, 600, artistPhotoSize/2, ar.ID, ar.Name)
 		})
 		ui.Column(c).Grow(1).Shrink(1).MinWidth(0).Gap(8).Children(func() {
 			ui.Text(c, T("Artist")).FontSize(12).FontWeight(600).TextColor(p.accent)

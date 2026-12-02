@@ -53,18 +53,18 @@ func paletteFor(t *ui.Theme) palette {
 
 func darkPalette() palette {
 	return palette{
-		dark:      true,
-		bg:        ui.Hex("#141416"),
-		sidebar:   ui.Hex("#1c1c1f"),
-		text:      ui.Hex("#f5f5f7"),
-		muted:     ui.RGBA(235, 235, 245, 0.56),
-		faint:     ui.RGBA(235, 235, 245, 0.3),
-		hairline:  ui.RGBA(255, 255, 255, 0.07),
-		hover:     ui.RGBA(255, 255, 255, 0.06),
-		press:     ui.RGBA(255, 255, 255, 0.1),
-		accent:    ui.Oklch(0.66, 0.2, 22),
-		onAccent:  ui.Hex("#ffffff"),
-		cardShade: ui.RGBA(0, 0, 0, 0.45),
+		dark:           true,
+		bg:             ui.Hex("#141416"),
+		sidebar:        ui.Hex("#1c1c1f"),
+		text:           ui.Hex("#f5f5f7"),
+		muted:          ui.RGBA(235, 235, 245, 0.56),
+		faint:          ui.RGBA(235, 235, 245, 0.3),
+		hairline:       ui.RGBA(255, 255, 255, 0.07),
+		hover:          ui.RGBA(255, 255, 255, 0.06),
+		press:          ui.RGBA(255, 255, 255, 0.1),
+		accent:         ui.Oklch(0.66, 0.2, 22),
+		onAccent:       ui.Hex("#ffffff"),
+		cardShade:      ui.RGBA(0, 0, 0, 0.45),
 		surface:        ui.Hex("#1f1f22"),
 		surfaceHover:   ui.Hex("#2a2a2e"),
 		surfacePressed: ui.Hex("#34343a"),
@@ -74,17 +74,17 @@ func darkPalette() palette {
 
 func lightPalette() palette {
 	return palette{
-		bg:        ui.Hex("#ffffff"),
-		sidebar:   ui.Hex("#f4f4f6"),
-		text:      ui.Hex("#1d1d1f"),
-		muted:     ui.RGBA(60, 60, 67, 0.62),
-		faint:     ui.RGBA(60, 60, 67, 0.32),
-		hairline:  ui.RGBA(0, 0, 0, 0.07),
-		hover:     ui.RGBA(0, 0, 0, 0.04),
-		press:     ui.RGBA(0, 0, 0, 0.08),
-		accent:    ui.Oklch(0.6, 0.21, 24),
-		onAccent:  ui.Hex("#ffffff"),
-		cardShade: ui.RGBA(0, 0, 0, 0.16),
+		bg:             ui.Hex("#ffffff"),
+		sidebar:        ui.Hex("#f4f4f6"),
+		text:           ui.Hex("#1d1d1f"),
+		muted:          ui.RGBA(60, 60, 67, 0.62),
+		faint:          ui.RGBA(60, 60, 67, 0.32),
+		hairline:       ui.RGBA(0, 0, 0, 0.07),
+		hover:          ui.RGBA(0, 0, 0, 0.04),
+		press:          ui.RGBA(0, 0, 0, 0.08),
+		accent:         ui.Oklch(0.6, 0.21, 24),
+		onAccent:       ui.Hex("#ffffff"),
+		cardShade:      ui.RGBA(0, 0, 0, 0.16),
 		surface:        ui.Hex("#f4f4f6"),
 		surfaceHover:   ui.Hex("#e9e9ec"),
 		surfacePressed: ui.Hex("#dddde1"),
@@ -169,17 +169,42 @@ func pillButton(c *ui.Context, icon *ui.SVG, label string, bg, fg ui.Color) ui.E
 	return b
 }
 
+// fallbackCover picks the bundled turntable cover when there is no cover of
+// its own: the URL is empty, or what loaded failed. While a real cover is
+// still loading (art == nil, URL set), the usual note placeholder stays.
+func (a *app) fallbackCover(url string, art *artwork, seed string) *ui.Bitmap {
+	if art != nil && !art.failed {
+		return nil
+	}
+	if url != "" && art == nil {
+		return nil
+	}
+	return placeholderCover(seed)
+}
+
 // cover shows an artwork, or a placeholder of the same size while it loads.
-func (a *app) cover(c *ui.Context, url string, px int, size, radius float32) ui.Element {
+// Albums without a cover fall back to a bundled turntable picture, picked
+// from the optional seed (id/name) so one album keeps the same one.
+func (a *app) cover(c *ui.Context, url string, px int, size, radius float32, seed ...string) ui.Element {
 	p := a.pal
 	box := ui.Box(c).Size(size, size).Radius(radius).Center()
-	bmp := bitmap(a.art.get(sized(url, px), false))
-	in := artIn(box, bmp)
+	art := a.art.get(sized(url, px), false)
+	bmp := bitmap(art)
+	fallback := false
+	if bmp == nil {
+		if fb := a.fallbackCover(url, art, seedOf(seed...)); fb != nil {
+			bmp, fallback = fb, true
+		}
+	}
+	in := float32(1)
+	if bmp != nil && !fallback {
+		in = artIn(box, bmp)
+	}
 	if in < 1 {
 		box.Background(p.hover)
 	}
 	box.Children(func() {
-		if in < 1 {
+		if in < 1 && bmp == nil {
 			ui.Icon(c, iconNote).Size(size*0.3, size*0.3).TextColor(p.faint).Opacity(1 - in)
 		}
 		artImage(c, bmp, radius, in)

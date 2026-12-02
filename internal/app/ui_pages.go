@@ -207,7 +207,7 @@ func (a *app) coverCardWith(c *ui.Context, name, cover string, icon *ui.SVG, sub
 		}
 		art.AnimatePose(lift, ui.Snappy)
 		art.Children(func() {
-			a.coverFill(c, cover, 400, 10)
+			a.coverFill(c, cover, 400, 10, name)
 			if cover == "" {
 				ui.Row(c).Absolute().Top(0).Left(0).Right(0).Bottom(0).Justify(ui.Center).AlignItems(ui.Center).Children(func() {
 					ui.Icon(c, icon).Size(40, 40).TextColor(p.faint)
@@ -228,10 +228,21 @@ func (a *app) coverCardWith(c *ui.Context, name, cover string, icon *ui.SVG, sub
 // coverFill fills its parent with a cover, its corners rounded by radius.
 // The cover rounds itself rather than its parent clipping it: a clip moved
 // by a transform, as a card lifting under the pointer, is drawn on the CPU.
-func (a *app) coverFill(c *ui.Context, url string, px int, radius float32) {
-	bmp := bitmap(a.art.get(sized(url, px), false))
+// Without a cover it fills the bundled turntable picture picked from seed.
+func (a *app) coverFill(c *ui.Context, url string, px int, radius float32, seed ...string) {
+	art := a.art.get(sized(url, px), false)
+	bmp := bitmap(art)
+	fallback := false
+	if bmp == nil {
+		if fb := a.fallbackCover(url, art, seedOf(seed...)); fb != nil {
+			bmp, fallback = fb, true
+		}
+	}
 	box := ui.Box(c).Absolute().Top(0).Left(0).Right(0).Bottom(0).Radius(radius)
-	in := artIn(box, bmp)
+	in := float32(1)
+	if bmp != nil && !fallback {
+		in = artIn(box, bmp)
+	}
 	if in < 1 {
 		box.Background(a.pal.hover)
 	}
@@ -277,7 +288,7 @@ func (a *app) playlistHeader(c *ui.Context, pl *music.Playlist) {
 	p := a.pal
 	ui.Row(c).Gap(28).AlignItems(ui.End).Padding(0, 0, 26, 0).Children(func() {
 		ui.Box(c).Size(212, 212).Radius(14).Shadow(0, 18, 40, -10, p.cardShade).Children(func() {
-			a.coverFill(c, pl.ImageURL, 600, 14)
+			a.coverFill(c, pl.ImageURL, 600, 14, pl.ID, pl.Name)
 		})
 		ui.Column(c).Grow(1).Shrink(1).MinWidth(0).Gap(8).Children(func() {
 			ui.Text(c, T("Playlist")).FontSize(12).FontWeight(600).TextColor(p.accent)
@@ -504,7 +515,7 @@ func (a *app) trackRow(c *ui.Context, tracks []music.Track, i int, covers bool, 
 			}
 		})
 		if covers {
-			a.cover(c, tr.Album.ImageURL, 96, 38, 6)
+			a.cover(c, tr.Album.ImageURL, 96, 38, 6, tr.Album.ID, tr.Album.Name)
 		}
 		ui.Column(c).Grow(3).Basis(0).MinWidth(0).Gap(3).Children(func() {
 			name := p.text

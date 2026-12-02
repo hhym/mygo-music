@@ -417,7 +417,7 @@ func (a *app) dailyStack(c *ui.Context, songs []music.Track, fanned bool, out fl
 			cov := ui.Box(c.Key(i)).Absolute().Left(sleeveLeft-30*float32(i)).Top((sleeveSize-size)/2).Size(size, size).Radius(10).
 				Opacity(1-0.12*float32(i)).Shadow(0, 10, 22, -6, ui.RGBA(0, 0, 0, 0.45))
 			cov.AnimatePose(pose, spring)
-			cov.Children(func() { a.coverFill(c, songs[i].Album.ImageURL, 240, 10) })
+			cov.Children(func() { a.coverFill(c, songs[i].Album.ImageURL, 240, 10, songs[i].Album.ID, songs[i].Album.Name) })
 		}
 		// The record, behind its sleeve.
 		mid := float32(sleeveLeft + sleeveSize/2)
@@ -431,7 +431,7 @@ func (a *app) dailyStack(c *ui.Context, songs []music.Track, fanned bool, out fl
 			Shadow(0, 16, 30, -8, ui.RGBA(0, 0, 0, 0.5))
 		sleeve.AnimatePose(ui.Pose{Rotate: -2 * b2f(fanned), Y: -3 * b2f(fanned)}, spring)
 		sleeve.Children(func() {
-			a.coverFill(c, songs[0].Album.ImageURL, 400, 12)
+			a.coverFill(c, songs[0].Album.ImageURL, 400, 12, songs[0].Album.ID, songs[0].Album.Name)
 			// Light on its gloss, and its edge.
 			ui.Box(c).Absolute().Top(0).Left(0).Right(0).Bottom(0).Radius(12).PassThrough().Border(1, white.Alpha(0.14)).
 				LinearGradient(ui.LinearGradient{Angle: 145, Stops: []ui.GradientStop{

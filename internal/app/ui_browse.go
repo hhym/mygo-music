@@ -107,7 +107,7 @@ func (a *app) browseHeader(c *ui.Context, page *music.Browse) {
 	// none of its own.
 	ui.Row(c).Gap(28).AlignItems(ui.End).Margin(0, 0, 34, 0).Children(func() {
 		ui.Box(c).Size(artistPhotoSize, artistPhotoSize).Radius(artistPhotoSize/2).Shadow(0, 18, 40, -10, p.cardShade).Children(func() {
-			a.coverFill(c, page.ImageURL, 600, artistPhotoSize/2)
+			a.coverFill(c, page.ImageURL, 600, artistPhotoSize/2, page.Title)
 		})
 		ui.Column(c).Grow(1).Shrink(1).MinWidth(0).Gap(8).Children(func() {
 			if page.Subtitle != "" {

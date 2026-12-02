@@ -66,7 +66,7 @@ func (a *app) albumHeader(c *ui.Context, d *albumData) {
 	tracks := d.album.Tracks
 	ui.Row(c).Gap(28).AlignItems(ui.End).Padding(0, 0, 26, 0).Children(func() {
 		ui.Box(c).Size(212, 212).Radius(14).Shadow(0, 18, 40, -10, p.cardShade).Children(func() {
-			a.coverFill(c, al.ImageURL, 600, 14)
+			a.coverFill(c, al.ImageURL, 600, 14, al.ID, al.Name)
 		})
 		ui.Column(c).Grow(1).Shrink(1).MinWidth(0).Gap(8).Children(func() {
 			ui.Text(c, T("Album")).FontSize(12).FontWeight(600).TextColor(p.accent)
@@ -208,7 +208,7 @@ func (a *app) albumCard(c *ui.Context, al *music.Album) {
 			art.Shadow(0, 2, 8, -2, p.cardShade)
 		}
 		art.AnimatePose(lift, ui.Snappy)
-		art.Children(func() { a.coverFill(c, al.ImageURL, 400, 10) })
+		art.Children(func() { a.coverFill(c, al.ImageURL, 400, 10, al.ID, al.Name) })
 		ui.Text(c, al.Name).FontSize(13).FontWeight(500).MaxLines(2).LineHeight(1.35)
 		var meta []string
 		if a.route.page != pageArtist && len(al.Artists) > 0 {

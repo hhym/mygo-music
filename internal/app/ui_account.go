@@ -439,7 +439,7 @@ func (a *app) myPlaylists(c *ui.Context, title string, lists []music.Playlist, m
 			b.Background(p.hover)
 		}
 		b.Children(func() {
-			a.cover(c, pl.ImageURL, 80, 22, 5)
+			a.cover(c, pl.ImageURL, 80, 22, 5, pl.ID, pl.Name)
 			ui.Text(c, pl.Name).FontSize(13).SingleLine().Shrink(1).MinWidth(0)
 		})
 		switch {

@@ -312,7 +312,7 @@ func (a *app) radioCovers(c *ui.Context, tr *music.Track) {
 			back := ui.Box(c.Key(next.ID)).Absolute().Top(16).Left(36).Size(size-32, size-32).Radius(14).Opacity(0.55).Background(white.Alpha(0.12)).
 				Shadow(0, 10, 24, -8, ui.RGBA(0, 0, 0, 0.4))
 			back.AnimatePose(ui.Pose{Rotate: 6, X: 14}, ui.Animation{Spring: ui.SpringOptions{Duration: 500 * time.Millisecond, Bounce: 0.2}})
-			back.Children(func() { a.coverFill(c, next.Album.ImageURL, 400, 14) })
+			back.Children(func() { a.coverFill(c, next.Album.ImageURL, 400, 14, next.Album.ID, next.Album.Name) })
 		}
 		front := ui.Box(c.Key("front")).Absolute().Top(0).Left(0).Size(size, size).Radius(16).
 			Background(white.Alpha(0.12)).Shadow(0, 20, 44, -10, ui.RGBA(0, 0, 0, 0.55))
@@ -329,7 +329,7 @@ func (a *app) radioCovers(c *ui.Context, tr *music.Track) {
 		front.AnimatePose(ui.Pose{Scale: scale}, ui.Animation{Spring: ui.SpringOptions{Duration: 600 * time.Millisecond, Bounce: 0.25}})
 		front.Children(func() {
 			ui.Box(c.Key(tr.ID)).Fill().Transition(ui.ElementTransition{Animation: &ui.Snappy, Enter: &ui.Motion{Scale: 0.92}}).
-				Children(func() { a.coverFill(c, tr.Album.ImageURL, 600, 16) })
+				Children(func() { a.coverFill(c, tr.Album.ImageURL, 600, 16, tr.Album.ID, tr.Album.Name) })
 		})
 	})
 }
